@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050b18;color:white;
+ font-family:Arial,sans-serif;text-align:center;
+ min-height:100vh;padding:25px 18px;
+}
+h1{color:#36d9ff;letter-spacing:4px;margin-top:35px}
+.sub{color:#8aa8c5}
+.circle{
+ width:190px;height:190px;border-radius:50%;
+ margin:55px auto 25px;
+ border:3px solid #22cfff;
+ box-shadow:0 0 25px #00bfff, inset 0 0 25px #008cff;
+ display:flex;align-items:center;justify-content:center;
+ font-size:65px;color:#42dcff;
+}
+.circle.active{animation:pulse 1s infinite}
+@keyframes pulse{
+ 50%{box-shadow:0 0 55px #00d9ff}
+}
+button{
+ border:0;border-radius:30px;padding:15px 24px;
+ background:#087fae;color:white;font-size:16px;
+ margin:8px;cursor:pointer;
+}
+#status{color:#42dcff;margin:20px}
+#answer{
+ background:#101d30;border:1px solid #164a6c;
+ border-radius:15px;padding:18px;margin:25px 0;
+ min-height:90px;line-height:1.6;
+}
+input{
+ width:100%;padding:15px;border-radius:25px;
+ border:1px solid #168dbb;background:#101d30;
+ color:white;font-size:16px;outline:none;
+}
+.send{width:100%;background:#087fae}
+small{color:#7894ac}
+.launcher{margin:24px 0;padding:16px;background:#0b1728;border:1px solid #164a6c;border-radius:18px}
+.launcher h3{color:#36d9ff;margin:0 0 10px}
+.app-btn{background:#123c59;min-width:105px}
+</style>
+</head>
+<body>
+
+<h1>JARVIS AI</h1>
+<p class="sub">YOUR PERSONAL VOICE ASSISTANT</p>
+
+<div class="circle" id="orb">◉</div>
+
+<p id="status">JARVIS is ready...</p>
+
+<button onclick="startListening()">🎤 Speak</button>
+<button onclick="stopListening()">⏹ Stop</button>
+<button onclick="startBackgroundListening()">🌙 Background Always On</button>
+<button onclick="stopBackgroundListening()">🔕 Turn Off Always On</button>
+
+<div id="answer">Hello! আমি JARVIS AI। কীভাবে সাহায্য করতে পারি?</div>
+
+<input id="command" placeholder="Type your command...">
+<button class="send" onclick="sendText()">Send Command</button>
+
+<div class="launcher">
+  <h3>📱 Android App Launcher</h3>
+  <button class="app-btn" onclick="openAndroidApp('youtube')">▶ YouTube</button>
+  <button class="app-btn" onclick="openAndroidApp('whatsapp')">WhatsApp</button>
+  <button class="app-btn" onclick="openAndroidApp('facebook')">Facebook</button>
+  <button class="app-btn" onclick="openAndroidApp('chrome')">Chrome</button>
+  <button class="app-btn" onclick="openAndroidApp('maps')">Google Maps</button>
+  <button class="app-btn" onclick="openAndroidApp('gmail')">Gmail</button>
+  <p><small>অ্যাপটি ফোনে ইনস্টল করা থাকলে খোলার চেষ্টা করবে।</small></p>
+</div>
+
+<br><br>
+<small>বাংলা + English Voice Assistant</small>
+
+<script>
+const statusText=document.getElementById("status");
+const answer=document.getElementById("answer");
+const orb=document.getElementById("orb");
+const input=document.getElementById("command");
+
+const SpeechRecognition =
+ window.SpeechRecognition || window.webkitSpeechRecognition;
+
+let recognition;
+
+function speak(text){
+ answer.innerText=text;
+ if(!window.speechSynthesis)return;
+ speechSynthesis.cancel();
+ const msg=new SpeechSynthesisUtterance(text);
+ msg.lang="bn-BD";
+ msg.rate=0.95;
+ speechSynthesis.speak(msg);
+}
+
+function startListening(){
+ if(!SpeechRecognition){
+ speak("Sorry! Voice recognition is not supported. Please try Chrome.");
+ return;
+ }
+
+ recognition=new SpeechRecognition();
+ recognition.lang="bn-BD";
+ recognition.continuous=false;
+ recognition.interimResults=false;
+
+ recognition.onstart=()=>{
+ statusText.innerText="Listening...";
+ orb.classList.add("active");
+ };
+
+ recognition.onresult=(event)=>{
+ const text=event.results[0][0].transcript;
+ input.value=text;
+ processCommand(text);
+ };
+
+ recognition.onerror=()=>{
+ statusText.innerText="Voice error. Try again.";
+ orb.classList.remove("active");
+ };
+
+ recognition.onend=()=>{
+ statusText.innerText="JARVIS is ready...";
+ orb.classList.remove("active");
+ };
+
+ recognition.start();
+}
+
+function stopListening(){
+ if(recognition)recognition.stop();
+ speechSynthesis.cancel();
+ orb.classList.remove("active");
+ statusText.innerText="Stopped";
+}
+
+function processCommand(text){
+ const cmd=text.toLowerCase().trim();
+
+ if(cmd.includes("hello")||cmd.includes("হ্যালো")){
+ speak("Hello Sir! আমি JARVIS। বলুন কী সাহায্য করতে পারি?");
+ }
+ else if(cmd.includes("তোমার নাম")||cmd.includes("your name")){
+ speak("My name is JARVIS AI. Your personal assistant.");
+ }
+ else if(cmd.includes("সময়")||cmd.includes("time")){
+ speak("এখন সময় "+new Date().toLocaleTimeString("bn-BD"));
+ }
+ else if(cmd.includes("তারিখ")||cmd.includes("date")){
+ speak("আজকের তারিখ "+new Date().toLocaleDateString("bn-BD"));
+ }
+ else if(cmd.includes("youtube")){
+ speak("Opening YouTube");
+ window.open("https://youtube.com","_blank");
+ }
+ else if(cmd.includes("google")){
+ speak("Opening Google");
+ window.open("https://google.com","_blank");
+ }
+ else if(cmd.includes("facebook")){
+ speak("Opening Facebook");
+ window.open("https://facebook.com","_blank");
+ }
+ else if(cmd.includes("ধন্যবাদ")||cmd.includes("thank")){
+ speak("আপনাকে স্বাগতম Sir!");
+ }
+ else if(cmd.includes("বন্ধ")||cmd.includes("stop")){
+ stopListening();
+ }
+ else{
+ speak("Sir, আপনার কমান্ডটি বুঝতে পারিনি। আবার বলুন।");
+ }
+}
+
+function sendText(){
+ const text=input.value.trim();
+ if(!text)return;
+ processCommand(text);
+ input.value="";
+}
+
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter")sendText();
+});
+</script>
+</body>
+</html>
