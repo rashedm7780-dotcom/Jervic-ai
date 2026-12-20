@@ -73,7 +73,7 @@ public class AlwaysListeningService extends Service {
             recognizer.setRecognitionListener(new RecognitionListener() {
                 @Override public void onReadyForSpeech(android.os.Bundle params) {}
                 @Override public void onBeginningOfSpeech() {}
-                @Override public void onRแmsReceived(float rmsdB) {}
+                @Override public void onRmsChanged(float rmsdB) {}
                 @Override public void onBufferReceived(byte[] buffer) {}
                 @Override public void onEndOfSpeech() { scheduleRestart(); }
                 @Override public void onError(int error) { scheduleRestart(); }
